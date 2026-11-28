@@ -22,9 +22,7 @@ useHead(() => {
 	};
 
 	return {
-		script: [
-			{ type: "application/ld+json", innerHTML: JSON.stringify(metadata, safeJsonLdReplacer) },
-		],
+		script: [{ type: "application/ld+json", innerHTML: serializeJsonLd(metadata) }],
 	};
 });
 

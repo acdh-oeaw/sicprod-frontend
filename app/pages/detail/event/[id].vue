@@ -5,6 +5,7 @@ import DetailPage from "#/app/components/detail-page.vue";
 import Timeline from "#/app/components/timeline/timeline.vue";
 import Loader from "#/app/components/ui/loader.vue";
 import { loadAndGroupRelations } from "#/app/lib/group-relations.ts";
+import { getExactDate } from "#/app/utils/get-exact-date.ts";
 import { getFlattenedRelations } from "#/app/utils/timeline-utils.ts";
 
 const t = useTranslations();
@@ -27,6 +28,21 @@ const { entity, load } = useRecordDetails(
 	},
 	t("Pages.searchviews.event.title"),
 );
+
+useRecordJsonLd(`/detail/event/${id}`, () => {
+	const record = entity.data.value;
+	const name = record?.name?.trim();
+	if (!record || !name) {
+		return;
+	}
+
+	return {
+		"@type": "Event",
+		name,
+		startDate: getExactDate(record.start_date_written),
+		endDate: getExactDate(record.end_date_written),
+	};
+});
 
 const data = ref({
 	entity,

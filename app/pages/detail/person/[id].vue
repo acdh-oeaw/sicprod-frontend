@@ -9,6 +9,7 @@ import Timeline from "#/app/components/timeline/timeline.vue";
 import VerticalTimeline from "#/app/components/timeline/vertical-timeline.vue";
 import Loader from "#/app/components/ui/loader.vue";
 import { loadAndGroupRelations } from "#/app/lib/group-relations.ts";
+import { getExactDate } from "#/app/utils/get-exact-date.ts";
 import { getFlattenedRelations } from "#/app/utils/timeline-utils.ts";
 
 const t = useTranslations();
@@ -20,17 +21,35 @@ const { $api } = useNuxtApp();
 const detailsEndpoint = "apis_api_apis_ontology.person_retrieve";
 const relationsEndpoint = "apis_api_apis_ontology.person_relations_list";
 
+function getPersonName(record: { first_name?: string | null; name?: string | null }) {
+	return [record.first_name, record.name].filter(Boolean).join(" ").trim();
+}
+
 const { entity, load } = useRecordDetails(
 	detailsEndpoint,
 	id,
 	() => {
 		return $api[detailsEndpoint]({ params: { id } });
 	},
-	(record) => {
-		return [record.first_name, record.name].filter(Boolean).join(" ");
-	},
+	getPersonName,
 	t("Pages.searchviews.person.title"),
 );
+
+useRecordJsonLd(`/detail/person/${id}`, () => {
+	const record = entity.data.value;
+	const name = record && getPersonName(record);
+	if (!record || !name) {
+		return;
+	}
+
+	return {
+		"@type": "Person",
+		name,
+		alternateName: record.alternative_label.length ? record.alternative_label : undefined,
+		birthDate: getExactDate(record.start_date_written),
+		deathDate: getExactDate(record.end_date_written),
+	};
+});
 
 const data = ref({
 	entity,

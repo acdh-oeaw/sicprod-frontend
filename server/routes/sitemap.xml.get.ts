@@ -1,6 +1,6 @@
 import { createUrl } from "@acdh-oeaw/lib";
-import { defineCachedHandler } from "nitro/cache";
 import { useRuntimeConfig } from "nitro/runtime-config";
+import { defineEventHandler } from "nuxt/server";
 import * as v from "valibot";
 
 import { createApiClient } from "#/app/lib/api.ts";
@@ -52,29 +52,26 @@ async function getRecordPaths(apiBaseUrl: string) {
 	return recordPaths.flat();
 }
 
-export default defineCachedHandler(
-	async (event) => {
-		const config = useRuntimeConfig().public as Record<string, unknown>;
-		const baseUrl = v.parse(v.pipe(v.string(), v.url()), config.appBaseUrl);
+export default defineEventHandler(async (event) => {
+	const config = useRuntimeConfig().public as Record<string, unknown>;
+	const baseUrl = v.parse(v.pipe(v.string(), v.url()), config.appBaseUrl);
 
-		const paths = new Set(pages);
-		if (config.bots === "enabled") {
-			const apiBaseUrl = v.parse(v.pipe(v.string(), v.url()), config.apiBaseUrl);
-			for (const path of await getRecordPaths(apiBaseUrl)) {
-				paths.add(path);
-			}
+	const paths = new Set(pages);
+	if (config.bots === "enabled") {
+		const apiBaseUrl = v.parse(v.pipe(v.string(), v.url()), config.apiBaseUrl);
+		for (const path of await getRecordPaths(apiBaseUrl)) {
+			paths.add(path);
 		}
+	}
 
-		event.res.headers.set("content-type", "application/xml; charset=utf-8");
-		return [
-			'<?xml version="1.0" encoding="UTF-8"?>',
-			'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-			...Array.from(paths, (pathname) => {
-				const url = String(createUrl({ baseUrl, pathname }));
-				return `<url><loc>${escape(url)}</loc></url>`;
-			}),
-			"</urlset>",
-		].join("\n");
-	},
-	{ maxAge: 60 * 60, swr: true },
-);
+	event.res.headers.set("content-type", "application/xml; charset=utf-8");
+	return [
+		'<?xml version="1.0" encoding="UTF-8"?>',
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+		...Array.from(paths, (pathname) => {
+			const url = String(createUrl({ baseUrl, pathname }));
+			return `<url><loc>${escape(url)}</loc></url>`;
+		}),
+		"</urlset>",
+	].join("\n");
+});

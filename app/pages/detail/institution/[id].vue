@@ -28,6 +28,20 @@ const { entity, load } = useRecordDetails(
 	t("Pages.searchviews.institution.title"),
 );
 
+useRecordJsonLd(`/detail/institution/${id}`, () => {
+	const record = entity.data.value;
+	const name = record?.name?.trim();
+	if (!record || !name) {
+		return;
+	}
+
+	return {
+		"@type": "Organization",
+		name,
+		alternateName: record.alternative_label.length ? record.alternative_label : undefined,
+	};
+});
+
 const data = ref({
 	entity,
 	relations: useQuery({

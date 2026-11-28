@@ -29,6 +29,28 @@ const { entity, load } = useRecordDetails(
 	t("Pages.searchviews.place.title"),
 );
 
+useRecordJsonLd(`/detail/place/${id}`, () => {
+	const record = entity.data.value;
+	const name = record?.label?.trim();
+	if (!record || !name) {
+		return;
+	}
+
+	const { latitude, longitude } = record;
+	return {
+		"@type": "Place",
+		name,
+		alternateName: record.alternative_label.length ? record.alternative_label : undefined,
+		geo:
+			latitude != null &&
+			longitude != null &&
+			Math.abs(latitude) <= 90 &&
+			Math.abs(longitude) <= 180
+				? { "@type": "GeoCoordinates", latitude, longitude }
+				: undefined,
+	};
+});
+
 const data = ref({
 	entity,
 	relations: useQuery({

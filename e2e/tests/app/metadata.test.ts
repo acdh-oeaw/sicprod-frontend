@@ -1,7 +1,6 @@
 import { createUrl } from "@acdh-oeaw/lib";
 
 import { locales } from "#/app/config/i18n.config.ts";
-import { escape } from "#/app/utils/safe-json-ld-replacer.ts";
 import { sliceTrailingSlash } from "#/app/utils/slice-trailing-slash.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
@@ -107,15 +106,13 @@ test("should add json+ld metadata", async ({ createIndexPage }) => {
 			.locator('script[type="application/ld+json"]')
 			.textContent();
 
-		expect(metadata).toBe(
-			JSON.stringify({
-				"@context": "https://schema.org",
-				"@type": "WebSite",
-				name: escape(i18n.t("DefaultLayout.meta.title")),
-				url: String(createUrl({ baseUrl, pathname: "/" })),
-				description: escape(i18n.t("DefaultLayout.meta.description")),
-			}),
-		);
+		expect(JSON.parse(metadata ?? "null")).toEqual({
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			name: i18n.t("DefaultLayout.meta.title"),
+			url: String(createUrl({ baseUrl, pathname: "/" })),
+			description: i18n.t("DefaultLayout.meta.description"),
+		});
 	}
 });
 
