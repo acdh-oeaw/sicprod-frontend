@@ -178,6 +178,9 @@
 		},
 		"iiif": {
 			"title": "IIIF Viewer",
+			"loading": "Bildbetrachter wird geladen …",
+			"loading-page": "Seite wird geladen …",
+			"load-error": "Der Bildbetrachter konnte nicht geladen werden.",
 			"scans": "Gescannte Rait- und Kopialbücher",
 			"disclaimer": "Bei kommerzieller Nutzung oder Abdruck in einer Publikation werden eine Genehmigung durch das Tiroler Landesarchiv sowie eine kleine Gebühr fällig."
 		},
@@ -186,7 +189,12 @@
 			"hide-nodes": "Knoten mit wenigen Verbindungen verbergen",
 			"node-distance": "Distanz zwischen Knoten ändern",
 			"nodes": "Knoten",
-			"links": "Kanten"
+			"links": "Kanten",
+			"loading": "Netzwerk wird geladen …",
+			"loading-more": "Netzwerk wird geladen … ({loaded} von {total} Datensätzen)",
+			"load-error": "Das Netzwerk konnte nicht geladen werden.",
+			"partial-error": "Das Netzwerk konnte nur teilweise geladen werden.",
+			"retry": "Erneut versuchen"
 		}
 	},
 	"References": {
@@ -274,6 +282,10 @@
 			"title": "Suche - Orte"
 		},
 		"title": "Suche - Orte"
+	},
+	"SearchTable": {
+		"details": "Details",
+		"open-record": "Eintrag öffnen: {record}"
 	},
 	"SearchSalariesPage": {
 		"meta": {

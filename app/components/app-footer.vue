@@ -1,7 +1,14 @@
 <script lang="ts" setup>
 const t = useTranslations();
 
-const links = computed(() => {
+interface FooterLink {
+	href: string;
+	label: string;
+	width?: number;
+	image: { light: string; dark: string };
+}
+
+const links = computed<Record<string, FooterLink>>(() => {
 	return {
 		uibk: {
 			href: "https://www.uibk.ac.at/",
@@ -14,6 +21,7 @@ const links = computed(() => {
 		landesarchiv: {
 			href: "https://www.tirol.gv.at/",
 			label: "Tiroler Landesarchiv",
+			width: 40,
 			image: {
 				light: "/assets/images/landesarchiv.webp",
 				dark: "/assets/images/landesarchiv.webp",
@@ -30,6 +38,7 @@ const links = computed(() => {
 		oeaw: {
 			href: "https://www.oeaw.ac.at/",
 			label: "Österreichische Akademie der Wissenschaften",
+			width: 92,
 			image: {
 				light: "/assets/images/logo-oeaw.svg",
 				dark: "/assets/images/logo-oeaw-dark.webp",
@@ -53,7 +62,15 @@ const links = computed(() => {
 			<ul class="flex flex-wrap items-center gap-8" role="list">
 				<li v-for="(link, key) of links" :key="key" class="shrink-0">
 					<a :href="link.href" target="_blank">
-						<NuxtImg alt="" class="h-10 w-auto" placeholder :src="link.image.dark" />
+						<NuxtImg
+							alt=""
+							class="h-10 w-auto"
+							:height="link.width ? 40 : undefined"
+							loading="lazy"
+							placeholder
+							:src="link.image.dark"
+							:width="link.width"
+						/>
 						<span class="sr-only">{{ link.label }}</span>
 					</a>
 				</li>

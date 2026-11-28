@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/vue";
-import { Check, ChevronUp, MoveHorizontal, Share2 } from "@lucide/vue";
-import { useQuery } from "@tanstack/vue-query";
+import { Check, ChevronUp, LoaderCircle, MoveHorizontal, Share2 } from "@lucide/vue";
+import { useInfiniteQuery } from "@tanstack/vue-query";
 
 import { bgColors, colorCodes } from "#/app/lib/colors.ts";
-import { loadNetworkData } from "#/app/lib/load-network-data.ts";
 import type { GraphData } from "#/app/types/graph.ts";
 import type { NetworkEntry } from "#/app/types/resulttypes.d.ts";
 
@@ -12,23 +11,79 @@ const t = useTranslations();
 
 const { $api } = useNuxtApp();
 const networkEndpoint = "apis_api_network_list";
+const initialPageSize = 1000;
+const subsequentPageSize = 5000;
 
 const availableClasses = ["event", "function", "institution", "person", "place", "salary"] as const;
 
 const selectedClasses = ref<Array<(typeof availableClasses)[number]>>(["person", "function"]);
-const { data, isLoading } = useQuery({
-	queryKey: [networkEndpoint, selectedClasses],
-	queryFn: () => {
-		return loadNetworkData($api[networkEndpoint], {
+const {
+	data: pages,
+	fetchNextPage,
+	hasNextPage,
+	isError,
+	isFetching,
+	isFetchNextPageError,
+	isLoading,
+	refetch,
+} = useInfiniteQuery({
+	queryKey: [networkEndpoint, selectedClasses] as const,
+	placeholderData: undefined,
+	initialPageParam: { limit: initialPageSize, offset: 0 },
+	queryFn: ({ queryKey: [, classes], pageParam }) => {
+		return $api[networkEndpoint]({
 			queries: {
-				limit: 5000,
-				// @ts-expect-error apis_ontology mapping
-				entities: selectedClasses.value.map((className) => {
-					return `apis_ontology.${className}`;
+				...pageParam,
+				entities: classes.map((className) => {
+					return `apis_ontology.${className}` as const;
 				}),
 			},
 		});
 	},
+	getNextPageParam: (page) => {
+		if (page.next) {
+			const params = new URL(page.next).searchParams;
+			return { limit: subsequentPageSize, offset: Number(params.get("offset")) };
+		}
+		return undefined;
+	},
+});
+
+watch(
+	[hasNextPage, isFetching, isError],
+	([hasNext, fetching, failed]) => {
+		if (hasNext && !fetching && !failed) {
+			void fetchNextPage();
+		}
+	},
+	{ immediate: true },
+);
+
+const data = computed(() => {
+	return pages.value?.pages.flatMap((page) => {
+		return page.results;
+	});
+});
+const loadedEntries = computed(() => {
+	const entries = data.value ?? [];
+	const loadedIds = new Set(
+		entries.map((entry) => {
+			return entry.id;
+		}),
+	);
+
+	// The API includes neighbors outside the selected entity types or loaded pages.
+	return entries.map((entry) => {
+		return {
+			...entry,
+			related_to: entry.related_to.filter((id) => {
+				return loadedIds.has(id);
+			}),
+		};
+	});
+});
+const graphKey = computed(() => {
+	return selectedClasses.value.join(",");
 });
 
 function getGraph(data: Array<NetworkEntry>, minDegree = 0) {
@@ -36,74 +91,104 @@ function getGraph(data: Array<NetworkEntry>, minDegree = 0) {
 		nodes: [],
 		links: [],
 	};
-	const edgeDict: Record<string, Array<string>> = {};
-	data.forEach((entity) => {
-		if (entity.related_to.length >= minDegree) {
-			graph.nodes.push({
-				id: String(entity.id),
-				name: entity.name,
-				val: entity.related_to.length,
-				color: colorCodes[entity.type],
-				class: entity.type,
-			});
-		}
-		edgeDict[entity.id] = [];
+	const candidates = data.filter((entity) => {
+		return entity.related_to.length >= minDegree;
 	});
+	const incomingCounts = new Map<number, number>();
+	for (const entity of candidates) {
+		for (const target of entity.related_to) {
+			incomingCounts.set(target, (incomingCounts.get(target) ?? 0) + 1);
+		}
+	}
 
-	data.flatMap((entity) => {
-		if (entity.related_to.length >= minDegree) {
-			entity.related_to.forEach((target) => {
-				edgeDict[target]?.push(`${entity.id}-${target}`);
-				// edgeDict[entity.id]?.push(`${entity.id}-${target}`);
-			});
-		}
-	});
-	const filteredEdgeDict = Object.fromEntries(
-		Object.entries(edgeDict).filter(([_key, val]) => {
-			return val.length >= minDegree;
-		}),
-	);
-	const flattenedEdges = [
-		...new Set(
-			Object.entries(filteredEdgeDict).flatMap(([_key, val]) => {
-				return val;
-			}),
-		),
-	];
+	const visibleIds = new Map<number, string>();
+	for (const entity of candidates) {
+		if ((incomingCounts.get(entity.id) ?? 0) < minDegree) continue;
 
-	flattenedEdges.forEach((edge) => {
-		const node1 = edge.split("-")[0] ?? "";
-		const node2 = edge.split("-")[1] ?? "";
-		if (Number(node1) < Number(node2) && node1 in filteredEdgeDict && node2 in filteredEdgeDict) {
-			graph.links.push({ source: node1, target: node2 });
+		const id = String(entity.id);
+		visibleIds.set(entity.id, id);
+		graph.nodes.push({
+			id,
+			name: entity.name,
+			val: entity.related_to.length,
+			color: colorCodes[entity.type],
+			class: entity.type,
+		});
+	}
+
+	// Keep links grouped in target ID order for the force layout.
+	const sourcesByTarget: Record<string, Set<string>> = {};
+	for (const entity of candidates) {
+		const source = visibleIds.get(entity.id);
+		if (source === undefined) continue;
+
+		for (const targetId of entity.related_to) {
+			const target = visibleIds.get(targetId);
+			if (entity.id < targetId && target !== undefined) {
+				(sourcesByTarget[target] ??= new Set()).add(source);
+			}
 		}
-	});
-	graph.nodes = graph.nodes.filter((node) => {
-		return node.id in filteredEdgeDict;
-	});
+	}
+	for (const [target, sources] of Object.entries(sourcesByTarget)) {
+		for (const source of sources) {
+			graph.links.push({ source, target });
+		}
+	}
 	return graph;
 }
 const minDegree = ref(1);
 const maxDegree = computed(() => {
-	return Math.min(
-		Math.max(
-			...(data.value?.map((node) => {
-				return node.related_to.length;
-			}) ?? [1]),
-		),
-		10,
-	);
+	let max = 1;
+	for (const node of loadedEntries.value) {
+		max = Math.max(max, node.related_to.length);
+		if (max >= 10) return 10;
+	}
+	return max;
 });
 const graph = computed(() => {
-	return getGraph(data.value ?? [], minDegree.value);
+	return getGraph(loadedEntries.value, minDegree.value);
 });
 
 const nodeDistance = ref(10);
 </script>
 
 <template>
-	<Centered v-if="isLoading"><Loader /></Centered>
+	<Centered v-if="isLoading">
+		<div class="flex items-center gap-2" role="status">
+			<LoaderCircle aria-hidden="true" class="size-5 motion-safe:animate-spin" />
+			{{ t("Pages.network.loading") }}
+		</div>
+	</Centered>
+	<div v-else-if="isError && !pages" class="p-4" role="status">
+		{{ t("Pages.network.load-error") }}
+		<button class="underline" type="button" @click="refetch()">
+			{{ t("Pages.network.retry") }}
+		</button>
+	</div>
 	<div v-else class="relative size-full">
+		<div
+			v-if="hasNextPage"
+			class="absolute top-2 left-2 z-10 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow dark:bg-neutral-900"
+			role="status"
+		>
+			<template v-if="isFetchNextPageError">
+				{{ t("Pages.network.partial-error") }}
+				<button class="underline" type="button" @click="fetchNextPage()">
+					{{ t("Pages.network.retry") }}
+				</button>
+			</template>
+			<template v-else>
+				<LoaderCircle aria-hidden="true" class="size-5 shrink-0 motion-safe:animate-spin" />
+				<span>
+					{{
+						t("Pages.network.loading-more", {
+							loaded: data?.length ?? 0,
+							total: pages?.pages[0]?.count ?? 0,
+						})
+					}}
+				</span>
+			</template>
+		</div>
 		<div
 			class="absolute right-2 bottom-0 z-10 mt-1 mb-2 rounded-lg bg-white/70 p-2 dark:bg-neutral-900/70"
 		>
@@ -199,6 +284,6 @@ const nodeDistance = ref(10);
 				</div>
 			</div>
 		</div>
-		<GraphViz :graph="graph" :node-distance="+nodeDistance" />
+		<GraphViz :key="graphKey" :graph="graph" :node-distance="+nodeDistance" preserve-layout />
 	</div>
 </template>

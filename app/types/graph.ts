@@ -16,3 +16,11 @@ export interface GraphData {
 	nodes: Array<GraphNode>;
 	links: Array<GraphLink>;
 }
+
+export interface GraphLayoutRequest {
+	nodes: Array<Pick<GraphNode, "id" | "val" | "x" | "y">>;
+	links: Array<{ source: string; target: string }>;
+	nodeDistance: number;
+	nodeRelSize: number;
+	ticks: number;
+}
