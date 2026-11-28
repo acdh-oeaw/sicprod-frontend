@@ -82,7 +82,7 @@ const flattenedRelations = computed(() => {
 					<div
 						v-for="f in chipNames"
 						:key="f"
-						class="bg-place-200 dark:bg-place-900 mr-3 inline-block w-fit rounded-md px-3 py-1.5 text-xs font-semibold uppercase dark:text-neutral-100"
+						class="mr-3 inline-block w-fit rounded-md bg-place-200 px-3 py-1.5 text-xs font-semibold uppercase dark:bg-place-900 dark:text-neutral-100"
 					>
 						{{ f }}
 					</div>

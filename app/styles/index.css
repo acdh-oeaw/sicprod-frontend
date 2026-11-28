@@ -23,23 +23,23 @@
 	}
 
 	:root {
-		--neutral-0: 0deg 0% 100%;
-		--neutral-50: 0deg 0% 98.04%;
-		--neutral-100: 240deg 4.76% 95.88%;
-		--neutral-200: 240deg 5.88% 90%;
-		--neutral-300: 240deg 4.88% 83.92%;
-		--neutral-400: 240deg 5.03% 64.9%;
-		--neutral-500: 240deg 3.83% 46.08%;
-		--neutral-600: 240deg 5.2% 33.92%;
-		--neutral-700: 240deg 5.26% 26.08%;
-		--neutral-800: 240deg 3.7% 15.88%;
-		--neutral-900: 240deg 5.88% 10%;
-		--neutral-950: 240deg 10% 3.92%;
-		--neutral-1000: 0deg 0% 0%;
-		--page-background: hsl(var(--neutral-0));
-		--page-foreground: hsl(var(--neutral-900));
-		--page-border: hsl(var(--neutral-200));
-		--page-focus-ring: hsl(var(--neutral-950));
+		--neutral-0: hsl(0deg 0% 100%);
+		--neutral-50: hsl(0deg 0% 98.04%);
+		--neutral-100: hsl(240deg 4.76% 95.88%);
+		--neutral-200: hsl(240deg 5.88% 90%);
+		--neutral-300: hsl(240deg 4.88% 83.92%);
+		--neutral-400: hsl(240deg 5.03% 64.9%);
+		--neutral-500: hsl(240deg 3.83% 46.08%);
+		--neutral-600: hsl(240deg 5.2% 33.92%);
+		--neutral-700: hsl(240deg 5.26% 26.08%);
+		--neutral-800: hsl(240deg 3.7% 15.88%);
+		--neutral-900: hsl(240deg 5.88% 10%);
+		--neutral-950: hsl(240deg 10% 3.92%);
+		--neutral-1000: hsl(0deg 0% 0%);
+		--page-background: var(--neutral-0);
+		--page-foreground: var(--neutral-900);
+		--page-border: var(--neutral-200);
+		--page-focus-ring: var(--neutral-950);
 
 		overflow: hidden;
 		block-size: 100%;
@@ -58,9 +58,9 @@
 
 	:root[data-ui-color-scheme="dark"] {
 		--page-background: hsl(0deg 0% 12.16%);
-		--page-foreground: hsl(var(--neutral-50));
-		--page-border: hsl(var(--neutral-800));
-		--page-focus-ring: hsl(var(--neutral-300));
+		--page-foreground: var(--neutral-50);
+		--page-border: var(--neutral-800);
+		--page-focus-ring: var(--neutral-300);
 
 		color-scheme: dark;
 	}
@@ -126,41 +126,41 @@
 }
 
 .prose {
-	--tw-prose-body: hsl(var(--neutral-700));
-	--tw-prose-headings: hsl(var(--neutral-900));
-	--tw-prose-lead: hsl(var(--neutral-600));
-	--tw-prose-links: hsl(var(--neutral-900));
-	--tw-prose-bold: hsl(var(--neutral-900));
-	--tw-prose-counters: hsl(var(--neutral-500));
-	--tw-prose-bullets: hsl(var(--neutral-300));
-	--tw-prose-hr: hsl(var(--neutral-200));
-	--tw-prose-quotes: hsl(var(--neutral-900));
-	--tw-prose-quote-borders: hsl(var(--neutral-200));
-	--tw-prose-captions: hsl(var(--neutral-500));
-	--tw-prose-code: hsl(var(--neutral-900));
-	--tw-prose-pre-code: hsl(var(--neutral-200));
-	--tw-prose-pre-bg: hsl(var(--neutral-800));
-	--tw-prose-th-borders: hsl(var(--neutral-300));
-	--tw-prose-td-borders: hsl(var(--neutral-200));
+	--tw-prose-body: var(--neutral-700);
+	--tw-prose-headings: var(--neutral-900);
+	--tw-prose-lead: var(--neutral-600);
+	--tw-prose-links: var(--neutral-900);
+	--tw-prose-bold: var(--neutral-900);
+	--tw-prose-counters: var(--neutral-500);
+	--tw-prose-bullets: var(--neutral-300);
+	--tw-prose-hr: var(--neutral-200);
+	--tw-prose-quotes: var(--neutral-900);
+	--tw-prose-quote-borders: var(--neutral-200);
+	--tw-prose-captions: var(--neutral-500);
+	--tw-prose-code: var(--neutral-900);
+	--tw-prose-pre-code: var(--neutral-200);
+	--tw-prose-pre-bg: var(--neutral-800);
+	--tw-prose-th-borders: var(--neutral-300);
+	--tw-prose-td-borders: var(--neutral-200);
 }
 
 [data-ui-color-scheme="dark"] .prose {
-	--tw-prose-body: hsl(var(--neutral-300));
-	--tw-prose-headings: hsl(var(--neutral-0));
-	--tw-prose-lead: hsl(var(--neutral-400));
-	--tw-prose-links: hsl(var(--neutral-0));
-	--tw-prose-bold: hsl(var(--neutral-0));
-	--tw-prose-counters: hsl(var(--neutral-400));
-	--tw-prose-bullets: hsl(var(--neutral-600));
-	--tw-prose-hr: hsl(var(--neutral-700));
+	--tw-prose-body: var(--neutral-300);
+	--tw-prose-headings: var(--neutral-0);
+	--tw-prose-lead: var(--neutral-400);
+	--tw-prose-links: var(--neutral-0);
+	--tw-prose-bold: var(--neutral-0);
+	--tw-prose-counters: var(--neutral-400);
+	--tw-prose-bullets: var(--neutral-600);
+	--tw-prose-hr: var(--neutral-700);
 	--tw-prose-quotes: rgb(243 244 246);
-	--tw-prose-quote-borders: hsl(var(--neutral-700));
-	--tw-prose-captions: hsl(var(--neutral-400));
-	--tw-prose-code: hsl(var(--neutral-0));
-	--tw-prose-pre-code: hsl(var(--neutral-300));
-	--tw-prose-pre-bg: hsl(var(--neutral-1000) / 50%);
-	--tw-prose-th-borders: hsl(var(--neutral-600));
-	--tw-prose-td-borders: hsl(var(--neutral-700));
+	--tw-prose-quote-borders: var(--neutral-700);
+	--tw-prose-captions: var(--neutral-400);
+	--tw-prose-code: var(--neutral-0);
+	--tw-prose-pre-code: var(--neutral-300);
+	--tw-prose-pre-bg: color-mix(in sRGB, var(--neutral-1000) 50%, transparent);
+	--tw-prose-th-borders: var(--neutral-600);
+	--tw-prose-td-borders: var(--neutral-700);
 }
 
 #__nuxt {

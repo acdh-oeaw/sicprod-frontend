@@ -16,6 +16,6 @@ usePageMetadata({
 		<ClientOnly v-if="route.query.book">
 			<IiifViewer />
 		</ClientOnly>
-		<BookOverview v-else class="max-w-container mx-auto my-8" />
+		<BookOverview v-else class="mx-auto my-8 max-w-container" />
 	</main>
 </template>

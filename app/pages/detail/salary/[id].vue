@@ -59,7 +59,7 @@ const flattenedRelations = computed(() => {
 			<div class="flex justify-between">
 				<div
 					v-if="data.entity.data?.repetitionType"
-					class="bg-salary-200 dark:bg-salary-900 mr-3 inline-block w-fit rounded-md px-3 py-1.5 text-xs font-semibold uppercase dark:text-neutral-100"
+					class="mr-3 inline-block w-fit rounded-md bg-salary-200 px-3 py-1.5 text-xs font-semibold uppercase dark:bg-salary-900 dark:text-neutral-100"
 				>
 					{{ data.entity.data?.repetitionType }}
 				</div>

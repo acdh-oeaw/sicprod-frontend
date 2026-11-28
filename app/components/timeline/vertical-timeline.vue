@@ -131,7 +131,7 @@ const selectedClasses = ref(availableClasses.value);
 													</span>
 													<span
 														v-if="selected"
-														class="text-primary-600 absolute inset-y-0 left-0 flex items-center pl-3"
+														class="absolute inset-y-0 left-0 flex items-center pl-3 text-primary-600"
 													>
 														<Check aria-hidden="true" class="size-5" />
 													</span>

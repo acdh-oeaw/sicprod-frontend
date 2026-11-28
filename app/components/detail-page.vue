@@ -12,11 +12,11 @@ defineProps<{
 
 <template>
 	<div class="grid size-full grid-rows-[1fr_auto] px-2 py-4 xl:px-0">
-		<div class="max-w-container mx-auto grid w-full grid-rows-[auto_1fr]">
+		<div class="mx-auto grid w-full max-w-container grid-rows-[auto_1fr]">
 			<div>
 				<slot name="head" />
 			</div>
-			<div class="max-w-container mx-auto mt-16 grid w-full gap-16 md:grid-cols-[2fr_3fr]">
+			<div class="mx-auto mt-16 grid w-full max-w-container gap-16 md:grid-cols-[2fr_3fr]">
 				<div class="flex flex-col gap-8">
 					<div>
 						<h2 class="text-2xl">{{ t("DetailPage.basedata") }}</h2>

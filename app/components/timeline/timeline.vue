@@ -152,6 +152,6 @@ onBeforeUnmount(() => {
 }
 
 .tick line {
-	color: hsl(var(--neutral-300));
+	color: var(--neutral-300);
 }
 </style>

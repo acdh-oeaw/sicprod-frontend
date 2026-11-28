@@ -28,12 +28,12 @@ const colorSchemes = computed(() => {
 					<ListboxOption
 						v-for="(colorScheme, name) in colorSchemes"
 						:key="name"
-						class="group ui-active:text-primary-600 ui-active:dark:text-primary-300 flex cursor-pointer items-center gap-2 p-2 pr-9"
+						class="group flex cursor-pointer items-center gap-2 p-2 pr-9 ui-active:text-primary-600 ui-active:dark:text-primary-300"
 						:value="name"
 					>
 						<component
 							:is="colorScheme"
-							class="ui-active:scale-90 transition group-hover:scale-110"
+							class="transition group-hover:scale-110 ui-active:scale-90"
 							:size="20"
 						/>
 						{{ t(`ColorSchemeToggle.color-schemes.${name}`) }}
@@ -41,10 +41,10 @@ const colorSchemes = computed(() => {
 
 					<ListboxOption
 						key="system"
-						class="group ui-active:text-primary-600 ui-active:dark:text-primary-300 flex cursor-pointer items-center gap-2 p-2 pr-9"
+						class="group flex cursor-pointer items-center gap-2 p-2 pr-9 ui-active:text-primary-600 ui-active:dark:text-primary-300"
 						value="system"
 					>
-						<Laptop class="ui-active:scale-90 transition group-hover:scale-110" :size="20" />
+						<Laptop class="transition group-hover:scale-110 ui-active:scale-90" :size="20" />
 						{{ t(`ColorSchemeToggle.color-schemes.system`) }}
 					</ListboxOption>
 				</ListboxOptions>

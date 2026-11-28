@@ -107,7 +107,7 @@ const needsFamilyTree = computed(() => {
 					<div
 						v-for="f in chipNames"
 						:key="f"
-						class="bg-institution-200 dark:bg-institution-900 mr-3 inline-block w-fit rounded-md px-3 py-1.5 text-xs font-semibold uppercase dark:text-neutral-100"
+						class="mr-3 inline-block w-fit rounded-md bg-institution-200 px-3 py-1.5 text-xs font-semibold uppercase dark:bg-institution-900 dark:text-neutral-100"
 					>
 						{{ f }}
 					</div>

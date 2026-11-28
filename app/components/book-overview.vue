@@ -62,13 +62,13 @@ const filteredItemList = computed(() => {
 			<NuxtLinkLocale
 				v-for="item in filteredItemList"
 				:key="item.id"
-				class="hover:bg-primary-50 active:bg-primary-50 dark:hover:bg-primary-950 dark:active:bg-primary-950 flex justify-between border-b md:border-t"
+				class="flex justify-between border-b hover:bg-primary-50 active:bg-primary-50 md:border-t dark:hover:bg-primary-950 dark:active:bg-primary-950"
 				:to="getLink(item)"
 			>
-				<div class="md:text-md overflow-auto p-2 text-start text-sm md:p-4">
+				<div class="overflow-auto p-2 text-start text-sm md:p-4 md:text-md">
 					{{ item.label.de[0] }}
 				</div>
-				<div class="md:text-md self-center overflow-auto text-start align-middle text-sm">
+				<div class="self-center overflow-auto text-start align-middle text-sm md:text-md">
 					<ChevronRight class="size-6 shrink-0" />
 				</div>
 			</NuxtLinkLocale>

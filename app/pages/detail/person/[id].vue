@@ -146,7 +146,7 @@ function toggleShowAltNames() {
 					<div
 						v-for="f in functionNames"
 						:key="f"
-						class="bg-function-200 dark:bg-function-900 mr-3 inline-block w-fit rounded-md px-3 py-1.5 text-xs font-semibold uppercase dark:text-neutral-100"
+						class="mr-3 inline-block w-fit rounded-md bg-function-200 px-3 py-1.5 text-xs font-semibold uppercase dark:bg-function-900 dark:text-neutral-100"
 					>
 						{{ f }}
 					</div>
@@ -223,7 +223,7 @@ function toggleShowAltNames() {
 					<NuxtLinkLocale
 						v-for="person in sameAs"
 						:key="person.id"
-						class="hover:bg-primary-50 active:bg-primary-50 dark:hover:bg-primary-950 dark:active:bg-primary-950 -mt-1 -ml-1 block p-1"
+						class="-mt-1 -ml-1 block p-1 hover:bg-primary-50 active:bg-primary-50 dark:hover:bg-primary-950 dark:active:bg-primary-950"
 						:to="`/detail/person/${person.id}`"
 					>
 						{{ person.name }}

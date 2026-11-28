@@ -14,7 +14,9 @@
 	"sortPackageJson": {
 		"sortScripts": true
 	},
-	"sortTailwindcss": true,
+	"sortTailwindcss": {
+		"stylesheet": "./app/styles/index.css"
+	},
 	"tabWidth": 2,
 	"useTabs": true
 }
