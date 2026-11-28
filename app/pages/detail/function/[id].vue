@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { SquareGanttChart } from "@lucide/vue";
-import { useQuery } from "@tanstack/vue-query";
 
 import DetailPage from "#/app/components/detail-page.vue";
 import Timeline from "#/app/components/timeline/timeline.vue";
 import VerticalTimeline from "#/app/components/timeline/vertical-timeline.vue";
 import Loader from "#/app/components/ui/loader.vue";
-import { loadAndGroupRelations } from "#/app/lib/group-relations.ts";
 import { getFlattenedRelations } from "#/app/utils/timeline-utils.ts";
 
 const t = useTranslations();
@@ -16,7 +14,6 @@ const id = Number(route.params.id);
 
 const { $api } = useNuxtApp();
 const detailsEndpoint = "apis_api_apis_ontology.function_retrieve";
-const relationsEndpoint = "apis_api_apis_ontology.function_relations_list";
 
 const { entity, load } = useRecordDetails(
 	detailsEndpoint,
@@ -32,19 +29,12 @@ const { entity, load } = useRecordDetails(
 
 const data = ref({
 	entity,
-	relations: useQuery({
-		queryKey: [relationsEndpoint, id],
-		queryFn: () => {
-			return loadAndGroupRelations($api[relationsEndpoint], {
-				params: { id: String(id) },
-			});
-		},
-	}),
+	relations: useRecordRelations("function", id),
 });
 
 const maxChipCount = 3;
 const chipNames = computed(() => {
-	if (data.value.relations.isLoading) {
+	if (data.value.relations.isPending) {
 		return [];
 	}
 	const fNames = [
@@ -135,7 +125,7 @@ await load();
 					</button>
 				</div>
 				<VerticalTimeline
-					v-if="!data.relations.isLoading"
+					v-if="!data.relations.isPending"
 					:close-modal="closeVerticalTimeline"
 					:is-open="showVerticalTimeline"
 					:relations="flattenedRelations"
@@ -163,7 +153,7 @@ await load();
 				</div>
 			</template>
 			<FamilyTree
-				v-if="!data.relations.isLoading && needsFamilyTree"
+				v-if="!data.relations.isPending && needsFamilyTree"
 				class="col-span-2 mt-8"
 				classname-for-urls="function"
 				:collapse-threshold="Infinity"
@@ -188,7 +178,7 @@ await load();
 			<div v-if="data.entity.data" class="flex flex-col gap-3">
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('person')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name', 'start_date_written', 'end_date_written']"
 					model="person"
 					:rels="data.relations.data?.person"
@@ -196,7 +186,7 @@ await load();
 				/>
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('function')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name']"
 					model="function"
 					:rels="data.relations.data?.function"
@@ -204,7 +194,7 @@ await load();
 				/>
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('institution')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name', 'start_date_written', 'end_date_written']"
 					model="institution"
 					:rels="data.relations.data?.institution"
@@ -212,7 +202,7 @@ await load();
 				/>
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('place')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name', 'start_date_written', 'end_date_written']"
 					model="place"
 					:rels="data?.relations.data?.place"
@@ -220,7 +210,7 @@ await load();
 				/>
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('event')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name', 'start_date_written', 'end_date_written']"
 					model="event"
 					:rels="data?.relations.data?.event"
@@ -228,7 +218,7 @@ await load();
 				/>
 				<DetailDisclosure
 					v-if="data.entity.data?.relation_types.includes('salary')"
-					:details-loading="data.relations.isLoading"
+					:details-loading="data.relations.isPending"
 					:headers="['name', 'to.name', 'start_date_written', 'end_date_written']"
 					model="salary"
 					:rels="data?.relations.data?.salary"
@@ -237,7 +227,7 @@ await load();
 			</div>
 		</template>
 		<template #bottom>
-			<Timeline v-if="!data.relations.isLoading" :relations="flattenedRelations" />
+			<Timeline v-if="!data.relations.isPending" :relations="flattenedRelations" />
 		</template>
 	</DetailPage>
 </template>
