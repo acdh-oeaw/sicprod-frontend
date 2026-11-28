@@ -13,21 +13,46 @@ const t = useTranslations();
 const route = useRoute();
 const id = Number(route.params.id);
 
-usePageMetadata({
-	title: t("Pages.searchviews.place.title"),
-});
-
 const { $api } = useNuxtApp();
 const detailsEndpoint = "apis_api_apis_ontology.place_retrieve";
 const relationsEndpoint = "apis_api_apis_ontology.place_relations_list";
 
+const { entity, load } = useRecordDetails(
+	detailsEndpoint,
+	id,
+	() => {
+		return $api[detailsEndpoint]({ params: { id } });
+	},
+	(record) => {
+		return record.label;
+	},
+	t("Pages.searchviews.place.title"),
+);
+
+useRecordJsonLd(`/detail/place/${id}`, () => {
+	const record = entity.data.value;
+	const name = record?.label?.trim();
+	if (!record || !name) {
+		return;
+	}
+
+	const { latitude, longitude } = record;
+	return {
+		"@type": "Place",
+		name,
+		alternateName: record.alternative_label.length ? record.alternative_label : undefined,
+		geo:
+			latitude != null &&
+			longitude != null &&
+			Math.abs(latitude) <= 90 &&
+			Math.abs(longitude) <= 180
+				? { "@type": "GeoCoordinates", latitude, longitude }
+				: undefined,
+	};
+});
+
 const data = ref({
-	entity: useQuery({
-		queryKey: [detailsEndpoint, id],
-		queryFn: () => {
-			return $api[detailsEndpoint]({ params: { id } });
-		},
-	}),
+	entity,
 	relations: useQuery({
 		queryKey: [relationsEndpoint, id],
 		queryFn: () => {
@@ -65,6 +90,8 @@ const flattenedRelations = computed(() => {
 	}
 	return getFlattenedRelations(data.value.relations.data);
 });
+
+await load();
 </script>
 
 <template>

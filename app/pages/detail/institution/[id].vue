@@ -12,21 +12,38 @@ const t = useTranslations();
 const route = useRoute();
 const id = Number(route.params.id);
 
-usePageMetadata({
-	title: t("Pages.searchviews.institution.title"),
-});
-
 const { $api } = useNuxtApp();
 const detailsEndpoint = "apis_api_apis_ontology.institution_retrieve";
 const relationsEndpoint = "apis_api_apis_ontology.institution_relations_list";
 
+const { entity, load } = useRecordDetails(
+	detailsEndpoint,
+	id,
+	() => {
+		return $api[detailsEndpoint]({ params: { id } });
+	},
+	(record) => {
+		return record.name;
+	},
+	t("Pages.searchviews.institution.title"),
+);
+
+useRecordJsonLd(`/detail/institution/${id}`, () => {
+	const record = entity.data.value;
+	const name = record?.name?.trim();
+	if (!record || !name) {
+		return;
+	}
+
+	return {
+		"@type": "Organization",
+		name,
+		alternateName: record.alternative_label.length ? record.alternative_label : undefined,
+	};
+});
+
 const data = ref({
-	entity: useQuery({
-		queryKey: [detailsEndpoint, id],
-		queryFn: () => {
-			return $api[detailsEndpoint]({ params: { id } });
-		},
-	}),
+	entity,
 	relations: useQuery({
 		queryKey: [relationsEndpoint, id],
 		queryFn: () => {
@@ -64,6 +81,8 @@ const flattenedRelations = computed(() => {
 	}
 	return getFlattenedRelations(data.value.relations.data);
 });
+
+await load();
 </script>
 
 <template>

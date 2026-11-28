@@ -1,7 +1,6 @@
 import { createUrl } from "@acdh-oeaw/lib";
 
 import { locales } from "#/app/config/i18n.config.ts";
-import { escape } from "#/app/utils/safe-json-ld-replacer.ts";
 import { sliceTrailingSlash } from "#/app/utils/slice-trailing-slash.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
@@ -35,6 +34,13 @@ test("should disallow indexing of not-found page", async ({ page }) => {
 		const ogTitle = page.locator('meta[name="robots"]');
 		await expect(ogTitle).toHaveAttribute("content", "noindex");
 	}
+});
+
+test("should return a non-indexable 404 for an invalid record ID", async ({ request }) => {
+	const response = await request.get("/detail/person/invalid");
+
+	expect(response.status()).toBe(404);
+	expect(await response.text()).toContain('<meta name="robots" content="noindex">');
 });
 
 test("should set page metadata", async ({ createIndexPage }) => {
@@ -100,14 +106,13 @@ test("should add json+ld metadata", async ({ createIndexPage }) => {
 			.locator('script[type="application/ld+json"]')
 			.textContent();
 
-		expect(metadata).toBe(
-			JSON.stringify({
-				"@context": "https://schema.org",
-				"@type": "WebSite",
-				name: escape(i18n.t("DefaultLayout.meta.title")),
-				description: escape(i18n.t("DefaultLayout.meta.description")),
-			}),
-		);
+		expect(JSON.parse(metadata ?? "null")).toEqual({
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			name: i18n.t("DefaultLayout.meta.title"),
+			url: String(createUrl({ baseUrl, pathname: "/" })),
+			description: i18n.t("DefaultLayout.meta.description"),
+		});
 	}
 });
 
@@ -129,5 +134,6 @@ test("should serve an open-graph image", async ({ createIndexPage, request }) =>
 
 		expect(status).toBe(200);
 		expect(contentType).toBe("image/png");
+		expect((await response.body()).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
 	}
 });
