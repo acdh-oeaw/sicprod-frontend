@@ -4,7 +4,10 @@ declare module "tify" {
 
 		readonly ready: Promise<void>;
 		readonly options: { pages: Array<number> };
-		readonly viewer: { addHandler(event: "open", handler: () => void): void };
+		readonly viewer: {
+			addHandler(event: "close" | "open" | "open-failed", handler: () => void): void;
+			isOpen(): boolean;
+		};
 
 		destroy(): void;
 	}

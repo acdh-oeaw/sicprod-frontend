@@ -15,6 +15,9 @@ usePageMetadata({
 	<main>
 		<ClientOnly v-if="route.query.book">
 			<IiifViewer />
+			<template #fallback>
+				<p class="p-4 text-center" role="status">{{ t("Pages.iiif.loading") }}</p>
+			</template>
 		</ClientOnly>
 		<BookOverview v-else class="mx-auto my-8 max-w-container" />
 	</main>

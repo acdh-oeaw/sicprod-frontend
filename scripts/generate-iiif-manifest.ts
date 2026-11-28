@@ -1,14 +1,36 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { createUrl, log, request } from "@acdh-oeaw/lib";
 import { IIIFBuilder } from "@iiif/builder";
+import type { Collection, Manifest } from "@iiif/presentation-3";
 import * as v from "valibot";
 
 const outputFolder = join(process.cwd(), "assets", "manifests");
+
+function getManifestName(id: string) {
+	return decodeURI(id.split("/").at(-2)!);
+}
+
+async function generatePageLabels(manifestFilePath: string) {
+	const collection = JSON.parse(await readFile(manifestFilePath, "utf-8")) as Collection;
+	const labelsFolder = join(outputFolder, "page-labels");
+	await mkdir(labelsFolder, { recursive: true });
+
+	for (const item of collection.items) {
+		const name = getManifestName(item.id);
+		const manifest = JSON.parse(
+			await readFile(join(outputFolder, `${name}.json`), "utf-8"),
+		) as Manifest;
+		const labels = manifest.items.map((canvas) => {
+			return canvas.label?.de?.[0] ?? null;
+		});
+		await writeFile(join(labelsFolder, `${name}.json`), JSON.stringify(labels) + "\n");
+	}
+}
 
 async function generate() {
 	const args = parseArgs({ options: { force: { type: "boolean", short: "f" } } });
@@ -16,6 +38,7 @@ async function generate() {
 	const manifestFilePath = join(outputFolder, "collection-manifest.json");
 
 	if (existsSync(manifestFilePath) && !args.values.force) {
+		await generatePageLabels(manifestFilePath);
 		return false;
 	}
 
@@ -109,7 +132,7 @@ async function generate() {
 	await mkdir(outputFolder, { recursive: true });
 
 	for (const manifest of collectionManifest.items) {
-		const name = decodeURI(manifest.id.split("/").at(-2)!);
+		const name = getManifestName(manifest.id);
 		const filePath = join(outputFolder, `${name}.json`);
 		const fileContent = builder.toPresentation3({ id: manifest.id, type: "Manifest" });
 
@@ -119,6 +142,7 @@ async function generate() {
 	const fileContent = builder.toPresentation3({ id: collectionManifest.id, type: "Collection" });
 
 	await writeFile(manifestFilePath, JSON.stringify(fileContent), { encoding: "utf-8" });
+	await generatePageLabels(manifestFilePath);
 
 	return true;
 }

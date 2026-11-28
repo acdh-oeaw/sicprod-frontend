@@ -39,6 +39,14 @@ run a development server on <http://localhost:3000>:
 pnpm run dev
 ```
 
+## network API
+
+The `entities` filter and pagination apply to the nodes in `results`. The API builds each
+node's `related_to` list from all of its relations, so those IDs can refer to other entity
+types or to nodes on later pages. The frontend uses relationships between loaded nodes when
+counting degrees and drawing edges. A relationship becomes eligible as soon as both nodes
+have loaded.
+
 ## how to deploy
 
 - ask a sysadmin to create a new acdh-ch kubernetes project.

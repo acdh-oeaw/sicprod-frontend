@@ -37,6 +37,16 @@ function formatCell(hit: Record<string, unknown>, key: string) {
 	return Array.isArray(value) ? value.join(", ") : String(value).replace(/ <.*?>/g, "");
 }
 
+function getRecordLabel(hit: Record<string, unknown>) {
+	const label = columns
+		.map((col) => {
+			return formatCell(hit, col.key);
+		})
+		.filter(Boolean)
+		.join(", ");
+	return t("SearchTable.open-record", { record: label || String(hit.id) });
+}
+
 const input = ref(route.query.q === undefined ? "" : String(route.query.q));
 </script>
 
@@ -101,24 +111,26 @@ const input = ref(route.query.q === undefined ? "" : String(route.query.q));
 				class="min-w-full table-fixed"
 				:class="{ 'text-neutral-300 dark:text-neutral-500': isFetching }"
 			>
-				<tr class="mr-6" :class="cols">
-					<th
-						v-for="col in columns"
-						:key="String(col.key)"
-						class="m-2 p-2 text-start font-semibold md:p-4"
-					>
-						<div v-if="col.label">
+				<thead>
+					<tr>
+						<th
+							v-for="col in columns"
+							:key="col.key"
+							class="p-2 text-start font-semibold md:p-4"
+							scope="col"
+						>
 							{{ col.label }}
-						</div>
-					</th>
-					<th class="m-2 p-2 text-start font-semibold md:p-4" />
-				</tr>
-				<template v-if="data !== null">
-					<NuxtLinkLocale
+						</th>
+						<th scope="col">
+							<span class="sr-only">{{ t("SearchTable.details") }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
 						v-for="hit in data.results"
 						:key="String(hit.id)"
-						class="table-row border-b hover:bg-primary-50 active:bg-primary-50 md:border-t dark:hover:bg-primary-950 dark:active:bg-primary-950"
-						:to="getDetailLink(String(hit.id || String(hit.id)?.replace(/\D/g, '')))"
+						class="relative border-b focus-within:bg-primary-50 hover:bg-primary-50 active:bg-primary-50 md:border-t dark:focus-within:bg-primary-950 dark:hover:bg-primary-950 dark:active:bg-primary-950"
 					>
 						<td
 							v-for="col in columns"
@@ -128,10 +140,16 @@ const input = ref(route.query.q === undefined ? "" : String(route.query.q));
 							{{ formatCell(hit, col.key) }}
 						</td>
 						<td class="m-2 overflow-auto text-start align-middle text-sm md:text-md">
-							<ChevronRight class="size-6 shrink-0" />
+							<NuxtLinkLocale
+								class="inline-flex after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+								:aria-label="getRecordLabel(hit)"
+								:to="getDetailLink(String(hit.id))"
+							>
+								<ChevronRight aria-hidden="true" class="size-6 shrink-0" />
+							</NuxtLinkLocale>
 						</td>
-					</NuxtLinkLocale>
-				</template>
+					</tr>
+				</tbody>
 			</table>
 		</div>
 		<Pagination
