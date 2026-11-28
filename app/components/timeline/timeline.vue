@@ -11,7 +11,8 @@ import TimelineEntry from "./timeline-entry.vue";
 const props = defineProps<{
 	relations: Array<TimelineObject>;
 }>();
-const timelineDiv = ref();
+const timelineContainer = ref<HTMLDivElement>();
+const axisSvg = ref<SVGSVGElement>();
 const timelineWidth = ref(0);
 
 const deDE = {
@@ -97,48 +98,53 @@ const customTickFormat = (date: Date) => {
 		return formatYear(date); // Verwende das Jahresformat
 	}
 };
-const createAxis = () => {
-	return (
-		d3
-			.select("#AxisSvg")
+watch(
+	[timelineContainer, axisSvg],
+	([container, svg], _previous, onCleanup) => {
+		if (!container || !svg) {
+			return;
+		}
 
-			// @ts-expect-error d3 context vs selection error
-			.call(d3.axisBottom(scale.value).tickFormat(customTickFormat).tickSizeInner(16))
-	);
-};
+		const timeline = d3.select(container);
+		const axis = d3.select(svg);
+		const drawAxis = () => {
+			axis.call(d3.axisBottom<Date>(scale.value).tickFormat(customTickFormat).tickSizeInner(16));
+		};
+		const resize = () => {
+			timelineWidth.value = container.clientWidth;
+			drawAxis();
+		};
 
-// Add resize handler to monitor container width and adapt chart
-function resizeHandler() {
-	timelineWidth.value = timelineDiv.value?.clientWidth;
-}
-onMounted(() => {
-	window.addEventListener("resize", resizeHandler);
-	resizeHandler();
-	d3.select("#timelineContainer").call(
-		// @ts-expect-error d3 selection is incompatible with selection
-		d3.zoom().on("zoom", (d) => {
-			d3Transform.value = d.transform;
-			createAxis();
-		}),
-	);
-	createAxis();
-});
-onBeforeUnmount(() => {
-	window.removeEventListener("resize", resizeHandler);
-});
+		d3Transform.value = d3.zoomIdentity;
+		timeline.call(
+			d3.zoom<HTMLDivElement, unknown>().on("zoom", (event) => {
+				d3Transform.value = event.transform;
+				drawAxis();
+			}),
+		);
+		window.addEventListener("resize", resize);
+		resize();
+
+		onCleanup(() => {
+			timeline.on(".zoom", null);
+			window.removeEventListener("resize", resize);
+		});
+	},
+	{ flush: "post" },
+);
 </script>
 
 <template>
 	<div
 		v-if="groupedRelations.length > 0"
-		id="timelineContainer"
+		ref="timelineContainer"
 		class="relative z-[1001] my-8 max-w-full overflow-x-clip py-8"
 	>
-		<div ref="timelineDiv" class="h-0.5 w-full bg-neutral-300" />
-		<svg id="AxisSvg" class="absolute -z-10 w-full" />
+		<div class="h-0.5 w-full bg-neutral-300" />
 		<div>
 			<TimelineEntry v-for="(r, idx) in groupedRelations" :key="idx" :item="r" :scale="scale" />
 		</div>
+		<svg ref="axisSvg" class="pointer-events-none block h-10 w-full" />
 	</div>
 </template>
 
