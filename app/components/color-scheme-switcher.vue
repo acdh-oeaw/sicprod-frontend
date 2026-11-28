@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/vue";
-import { Laptop, Moon, Sun } from "lucide-vue-next";
+import { Laptop, Moon, Sun } from "@lucide/vue";
 
 const t = useTranslations();
 

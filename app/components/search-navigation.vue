@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Calendar, Contact, HandCoins, MapPin, School2, User } from "lucide-vue-next";
+import { Calendar, Contact, HandCoins, MapPin, School2, User } from "@lucide/vue";
 
 const t = useTranslations();
 const links = computed(() => {

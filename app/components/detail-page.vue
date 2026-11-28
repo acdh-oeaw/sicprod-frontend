@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import Centered from "@/components/ui/centered.vue";
-import Loader from "@/components/ui/loader.vue";
+import Centered from "#/app/components/ui/centered.vue";
+import Loader from "#/app/components/ui/loader.vue";
 
 const t = useTranslations();
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useQuery } from "@tanstack/vue-query";
 
-import DetailPage from "@/components/detail-page.vue";
-import Timeline from "@/components/timeline/timeline.vue";
-import Loader from "@/components/ui/loader.vue";
-import { loadAndGroupRelations } from "@/lib/group-relations.ts";
-import { getFlattenedRelations } from "@/utils/timeline-utils";
+import DetailPage from "#/app/components/detail-page.vue";
+import Timeline from "#/app/components/timeline/timeline.vue";
+import Loader from "#/app/components/ui/loader.vue";
+import { loadAndGroupRelations } from "#/app/lib/group-relations.ts";
+import { getFlattenedRelations } from "#/app/utils/timeline-utils.ts";
 
 const t = useTranslations();
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Manifest } from "@iiif/presentation-3";
-import { ChevronRight, Search, XCircle } from "lucide-vue-next";
+import { ChevronRight, Search, XCircle } from "@lucide/vue";
 
-import collection from "~/assets/manifests/collection-manifest.json";
+import collection from "#/assets/manifests/collection-manifest.json";
 
 const t = useTranslations();
 

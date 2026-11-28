@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronUp } from "lucide-vue-next";
+import { ChevronUp } from "@lucide/vue";
 import type { RouteLocationNormalized } from "vue-router";
 
 const route: RouteLocationNormalized = useRoute();
