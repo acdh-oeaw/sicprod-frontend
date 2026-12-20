@@ -20,6 +20,9 @@ USER node
 
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
+# Node.js is provided by the base image.
+ENV PNPM_CONFIG_RUNTIME=false
+
 RUN CI=true pnpm fetch
 
 COPY --chown=node:node ./ ./
@@ -33,7 +36,7 @@ ARG NUXT_PUBLIC_MATOMO_BASE_URL
 ARG NUXT_PUBLIC_MATOMO_ID
 ARG NUXT_PUBLIC_REDMINE_ID
 
-RUN CI=true pnpm install --frozen-lockfile --offline --no-runtime
+RUN CI=true pnpm install --frozen-lockfile --offline
 
 ENV NODE_ENV=production
 
