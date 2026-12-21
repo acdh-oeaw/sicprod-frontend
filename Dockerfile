@@ -1,14 +1,17 @@
 # syntax=docker/dockerfile:1
 
+# Exact versions resolved from the `devEngines` ranges in package.json.
+ARG NODE_VERSION
+ARG PNPM_VERSION
+
 # using alpine base image to avoid `sharp` memory leaks.
 # @see https://sharp.pixelplumbing.com/install#linux-memory-allocator
 
 # build
-FROM node:26-alpine AS build
+FROM node:${NODE_VERSION:?required}-alpine AS build
 
-COPY --from=ghcr.io/pnpm/pnpm:12.23.0-alpine /opt/pnpm /opt/pnpm
-ENV PATH="/opt/pnpm:${PATH}"
-ENV pnpm_config_runtime=false
+ARG PNPM_VERSION
+RUN npm install --global "pnpm@${PNPM_VERSION:?required}"
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
@@ -16,6 +19,9 @@ WORKDIR /app
 USER node
 
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Node.js is provided by the base image.
+ENV PNPM_CONFIG_RUNTIME=false
 
 RUN CI=true pnpm fetch
 
@@ -37,7 +43,7 @@ ENV NODE_ENV=production
 RUN pnpm run build
 
 # serve
-FROM node:26-alpine AS serve
+FROM node:${NODE_VERSION}-alpine AS serve
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
